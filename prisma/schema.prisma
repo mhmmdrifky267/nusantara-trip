@@ -1,0 +1,173 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Destination {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  coverImage  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  packages PackageDestination[]
+
+  @@map("destinations")
+}
+
+model Category {
+  id   String @id @default(cuid())
+  name String
+  slug String @unique
+
+  packages TourPackage[]
+
+  @@map("categories")
+}
+
+// pivot: many-to-many, dibuat eksplisit (bukan implicit Prisma)
+// karena nanti bisa nambah kolom tambahan mis. isPrimary tanpa migrasi besar
+model PackageDestination {
+  id            String  @id @default(cuid())
+  packageId     String
+  destinationId String
+  isPrimary     Boolean @default(false)
+
+  package     TourPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  destination Destination @relation(fields: [destinationId], references: [id])
+
+  @@unique([packageId, destinationId])
+  @@map("package_destinations")
+}
+
+model TourPackage {
+  id               String   @id @default(cuid())
+  categoryId       String
+  category         Category @relation(fields: [categoryId], references: [id])
+  name             String
+  slug             String   @unique
+  variantLabel     String?
+  durationDays     Int
+  durationNights   Int
+  shortDescription String?
+  isFeatured       Boolean  @default(false)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  destinations PackageDestination[]
+  priceTiers   PackagePriceTier[]
+  itineraries  PackageItinerary[]
+  facilities   PackageFacility[]
+  images       PackageImage[]
+  inquiries    Inquiry[]
+  testimonials Testimonial[]
+
+  @@map("tour_packages")
+}
+
+model PackagePriceTier {
+  id          String      @id @default(cuid())
+  packageId   String
+  package     TourPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  minPax      Int
+  maxPax      Int?
+  pricePerPax Decimal     @db.Decimal(12, 2)
+  currency    String      @default("IDR")
+
+  @@map("package_price_tiers")
+}
+
+model PackageItinerary {
+  id        String      @id @default(cuid())
+  packageId String
+  package   TourPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  dayNumber Int
+  timeLabel String?
+  activity  String
+  sortOrder Int         @default(0)
+
+  @@map("package_itineraries")
+}
+
+enum FacilityType {
+  INCLUDE
+  EXCLUDE
+}
+
+model PackageFacility {
+  id        String       @id @default(cuid())
+  packageId String
+  package   TourPackage  @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  type      FacilityType
+  item      String
+  sortOrder Int          @default(0)
+
+  @@map("package_facilities")
+}
+
+model PackageImage {
+  id        String      @id @default(cuid())
+  packageId String
+  package   TourPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  imageUrl  String
+  altText   String?
+  sortOrder Int         @default(0)
+
+  @@map("package_images")
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  CONFIRMED
+  CLOSED
+}
+
+model Inquiry {
+  id        String        @id @default(cuid())
+  packageId String?
+  package   TourPackage?  @relation(fields: [packageId], references: [id])
+  name      String
+  email     String
+  phone     String?
+  tourDate  DateTime?
+  paxCount  Int?
+  message   String?
+  status    InquiryStatus @default(NEW)
+  createdAt DateTime      @default(now())
+
+  @@map("inquiries")
+}
+
+model Testimonial {
+  id         String       @id @default(cuid())
+  packageId  String?
+  package    TourPackage? @relation(fields: [packageId], references: [id])
+  authorName String
+  content    String
+  rating     Int?
+  isFeatured Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+
+  @@map("testimonials")
+}
+
+model CompanySetting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+
+  @@map("company_settings")
+}
