@@ -13,16 +13,18 @@ datasource db {
 }
 
 model Destination {
-  id              String   @id @default(cuid())
+  id              String    @id @default(cuid())
   name            String
-  slug            String   @unique
-  province        String?
+  slug            String    @unique
+  provinceId      String?
+  province        Province? @relation(fields: [provinceId], references: [id])
+  city            String?
   description     String?
-  longDescription String?  @db.Text
+  longDescription String?   @db.Text
   heroImageUrl    String?
   coverImage      String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   packages PackageDestination[]
   images   DestinationImage[]
@@ -38,6 +40,26 @@ model DestinationImage {
   sortOrder     Int         @default(0)
 
   @@map("destination_images")
+}
+
+model Island {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  provinces Province[]
+
+  @@map("islands")
+}
+
+model Province {
+  id           String        @id @default(cuid())
+  islandId     String
+  island       Island        @relation(fields: [islandId], references: [id])
+  name         String
+  slug         String        @unique
+  destinations Destination[]
+
+  @@map("provinces")
 }
 
 model Category {
