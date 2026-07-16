@@ -1,4 +1,5 @@
 import { prisma } from "../src/lib/prisma";
+import bcrypt from "bcryptjs";
 
 async function main() {
   const openTrip = await prisma.category.upsert({
@@ -84,6 +85,17 @@ async function main() {
       create: setting,
     });
   }
+  const adminPasswordHash = await bcrypt.hash("ganti-password-ini", 10);
+  await prisma.admin.upsert({
+    where: { email: "admin@nusatratrip.com" },
+    update: { passwordHash: adminPasswordHash},
+    create: {
+      name: "Admin Nusatra",
+      email: "admin@nusatratrip.com",
+      passwordHash: adminPasswordHash,
+      role: "SUPERADMIN",
+    },
+  });
 
   await prisma.testimonial.upsert({
     where: { id: "seed-testimonial-1" },
@@ -95,6 +107,50 @@ async function main() {
       content: "Sunrise Bromo-nya luar biasa, guide-nya ramah dan on-time. Recommended banget!",
       rating: 5,
       isFeatured: true,
+    },
+  });
+
+  // Update destinasi yang sudah ada dengan data baru
+  await prisma.destination.update({
+    where: { slug: "bromo" },
+    data: {
+      province: "Jawa Timur",
+      longDescription: "Gunung Bromo adalah salah satu gunung berapi aktif paling ikonik di Indonesia, terkenal dengan pemandangan sunrise dan lautan pasirnya.",
+    },
+  });
+
+  // Sewa Mobil
+  const mpvCategory = await prisma.vehicleCategory.upsert({
+    where: { slug: "mpv" },
+    update: {},
+    create: { name: "MPV", slug: "mpv" },
+  });
+
+  await prisma.vehicle.upsert({
+    where: { slug: "toyota-innova-reborn" },
+    update: {},
+    create: {
+      categoryId: mpvCategory.id,
+      name: "Toyota Innova Reborn",
+      slug: "toyota-innova-reborn",
+      capacity: 6,
+      pricePerDay: 500000,
+      withDriver: true,
+      description: "MPV nyaman untuk perjalanan keluarga, sudah termasuk sopir berpengalaman.",
+    },
+  });
+
+  // Blog
+  await prisma.blogPost.upsert({
+    where: { slug: "tips-liburan-ke-bromo" },
+    update: {},
+    create: {
+      title: "5 Tips Liburan ke Bromo Biar Nggak Kecewa",
+      slug: "tips-liburan-ke-bromo",
+      excerpt: "Persiapan penting sebelum menyaksikan sunrise di Gunung Bromo.",
+      content: "Konten lengkap artikel di sini...",
+      isPublished: true,
+      publishedAt: new Date(),
     },
   });
 
