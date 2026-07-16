@@ -12,7 +12,7 @@ const NAV_ITEMS = [
   { label: "Kontak", href: "/kontak" },
 ];
 
-export default function Header() {
+export default function Header({ whatsappNumber }: { whatsappNumber: string }) {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -41,8 +41,8 @@ export default function Header() {
           })}
         </nav>
 
-        
-        <a href="https://wa.me/6281234567890"
+        <a
+          href={`https://wa.me/${whatsappNumber}`}
           target="_blank"
           rel="noopener noreferrer"
           className="hidden md:inline-block bg-yellow-400 text-gray-900 font-medium px-4 py-2 rounded text-sm hover:bg-yellow-300"
@@ -79,8 +79,9 @@ export default function Header() {
               {item.label}
             </Link>
           ))}
-          
-            <a href="https://wa.me/6281234567890"
+
+          <a
+            href={`https://wa.me/${whatsappNumber}`}
             target="_blank"
             rel="noopener noreferrer"
             className="bg-yellow-400 text-gray-900 font-medium px-4 py-2 rounded text-sm text-center"

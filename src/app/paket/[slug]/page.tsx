@@ -139,7 +139,7 @@ export default async function PaketDetailPage({
       {/* CTA WhatsApp */}
       <section className="mt-8">
         
-        <a href={buildWhatsAppLink(pkg.name)}
+        <a href={await buildWhatsAppLink(pkg.name)} 
           target="_blank"
           rel="noopener noreferrer"
           className="block text-center bg-green-600 hover:bg-green-700 transition text-white rounded-lg px-4 py-3 font-medium">

@@ -45,7 +45,7 @@ export default async function SewaMobilDetailPage({
 
       <section className="mt-8">
         
-          <a href={buildVehicleWhatsAppLink(vehicle.name)}
+          <a href={await buildVehicleWhatsAppLink(vehicle.name)}
           target="_blank"
           rel="noopener noreferrer"
           className="block text-center bg-green-600 hover:bg-green-700 transition text-white rounded-lg px-4 py-3 font-medium"

@@ -29,23 +29,15 @@ export default function RegionSelect({
     async function loadRegencies() {
       setIsLoadingRegencies(true);
       try {
-        const res = await fetch("https://wilayah.id/api/provinces.json");
+        const res = await fetch(
+          `/api/wilayah/regencies?province=${encodeURIComponent(provinceName)}`
+        );
         const json = await res.json();
-        const match = json.data.find(
-          (p: { code: string; name: string }) => p.name === provinceName
-        );
 
-        if (!match) {
-          if (!ignore) setRegencies([]);
-          return;
-        }
-
-        const resRegencies = await fetch(
-          `https://wilayah.id/api/regencies/${match.code}.json`
-        );
-        const jsonRegencies = await resRegencies.json();
-
-        if (!ignore) setRegencies(jsonRegencies.data ?? []);
+        if (!ignore) setRegencies(json.data ?? []);
+      } catch (error) {
+        console.error("Gagal memuat kabupaten/kota:", error);
+        if (!ignore) setRegencies([]);
       } finally {
         if (!ignore) setIsLoadingRegencies(false);
       }
