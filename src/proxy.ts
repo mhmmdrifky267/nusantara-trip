@@ -11,7 +11,7 @@ export default auth((req) => {
   const isAdmin = role === "ADMIN";
 
   if (isAdminRoute && (!isLoggedIn || !isAdmin)) {
-    return NextResponse.redirect(new URL("/admin/login", req.url));
+    return NextResponse.redirect(new URL("/login", req.url));
   }
 });
 

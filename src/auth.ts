@@ -26,19 +26,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       },
     }),
   ],
-  pages: {
-    signIn: "/admin/login",
-  },
-  session: { strategy: "jwt" },
   callbacks: {
-    // Simpan role ke dalam JWT token saat pertama kali login
     async jwt({ token, user }) {
       if (user) {
         token.role = user.role;
       }
       return token;
     },
-    // Salurkan role dari token ke object session (dipakai proxy.ts)
     async session({ session, token }) {
       if (session.user) {
         session.user.role = token.role as string;
@@ -46,4 +40,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return session;
     },
   },
+  pages: {
+    signIn: "/admin/login",
+  },
+  session: { strategy: "jwt" },
 });

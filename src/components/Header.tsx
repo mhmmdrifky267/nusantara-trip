@@ -19,14 +19,14 @@ export default function Header({ whatsappNumber }: { whatsappNumber: string }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <header className="bg-blue-700 text-white sticky top-0 z-50">
-      <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+    <header className="bg-blue-700 text-white sticky top-0 z-50 shadow-sm">
+    <div className="max-w-6xl mx-auto px-6 md:px-8 py-4 flex items-center justify-between gap-8">
         <Link href="/" className="text-xl font-bold">
-          Nusatra Trip
+          Nusantara Trip
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-6">
+       <nav className="hidden md:flex items-center gap-8 flex-1 justify-center">
           {NAV_ITEMS.map((item) => {
             const isActive = pathname.startsWith(item.href);
             return (

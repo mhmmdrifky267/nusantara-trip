@@ -15,7 +15,13 @@ export default async function HomePage() {
       take: 4,
       orderBy: { createdAt: "desc" },
     }),
-    prisma.destination.findMany({ take: 6, orderBy: { name: "asc" } }),
+    prisma.destination.findMany({
+      take: 6,
+      orderBy: { name: "asc" },
+      include: {
+        images: { orderBy: { sortOrder: "asc" }, take: 1 },
+      },
+    }),
     prisma.testimonial.findMany({
       where: { isFeatured: true },
       take: 3,
@@ -37,7 +43,7 @@ export default async function HomePage() {
         <div className="absolute inset-0 bg-black/60" />
 
         <div className="relative z-10">
-          <h1 className="text-4xl md:text-5xl font-bold text-white">Nusatra Trip</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-white">Nusantara Trip</h1>
           <p className="mt-4 text-lg text-gray-200 max-w-xl mx-auto">
             Jelajahi keindahan alam Indonesia bareng kami — dari sunrise Bromo
             sampai blue fire Ijen.
@@ -55,7 +61,7 @@ export default async function HomePage() {
       <section className="max-w-3xl mx-auto py-16 px-6 text-center">
         <h2 className="text-2xl font-bold">Tentang Kami</h2>
         <p className="mt-4 text-gray-600">
-          Nusatra Trip adalah penyedia jasa tour & travel yang fokus di
+          Nusantara Trip adalah penyedia jasa tour & travel yang fokus di
           destinasi-destinasi alam Indonesia. Kami menyediakan paket private
           trip maupun open trip dengan itinerary yang jelas dan harga
           transparan.
@@ -69,15 +75,34 @@ export default async function HomePage() {
             Destinasi Populer
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {popularDestinations.map((d) => (
-              <Link
-                key={d.id}
-                href={`/paket?destinasi=${d.slug}`}
-                className="border rounded-lg p-4 text-center hover:shadow-md transition bg-white"
-              >
-                <h3 className="font-medium">{d.name}</h3>
-              </Link>
-            ))}
+            {popularDestinations.map((d) => {
+              const coverImage = d.heroImageUrl ?? d.images[0]?.imageUrl;
+              return (
+                <Link
+                  key={d.id}
+                  href={`/paket?destinasi=${d.slug}`}
+                  className="group border rounded-lg overflow-hidden hover:shadow-md transition bg-white"
+                >
+                  {coverImage ? (
+                    <div className="relative aspect-video">
+                      <Image
+                        src={coverImage}
+                        alt={d.name}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                  ) : (
+                    <div className="aspect-video bg-gray-100 flex items-center justify-center text-gray-400 text-sm">
+                      Belum ada foto
+                    </div>
+                  )}
+                  <div className="p-3 text-center">
+                    <h3 className="font-medium">{d.name}</h3>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>

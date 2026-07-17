@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { submitVehicleInquiry } from "@/app/sewa-mobil/[slug]/actions";
+import { submitVehicleInquiry } from "@/app/(public)/sewa-mobil/[slug]/actions";
 
 export default function VehicleInquiryForm({
   vehicleId,

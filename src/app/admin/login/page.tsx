@@ -20,6 +20,8 @@ export default function AdminLoginPage() {
       password: formData.get("password"),
       redirect: false,
     });
+    console.log("HASIL LOGIN:", result); // TAMBAHKAN INI
+
 
     setIsLoading(false);
 
@@ -27,9 +29,11 @@ export default function AdminLoginPage() {
       setError("Email atau password salah.");
       return;
     }
-
+     console.log("SEBELUM PUSH KE /admin"); // TAMBAHKAN INI
     router.push("/admin");
     router.refresh();
+      console.log("SETELAH PUSH KE /admin"); // TAMBAHKAN INI
+
   }
 
   return (

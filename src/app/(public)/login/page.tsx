@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { signIn } from "next-auth/react";
+import { signIn, getSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function LoginPage() {
@@ -24,14 +24,23 @@ export default function LoginPage() {
       redirect: false,
     });
 
-    setLoading(false);
-
     if (result?.error) {
+      setLoading(false);
       setError("Email atau password salah.");
       return;
     }
 
-    router.push(callbackUrl);
+    // signIn() tidak balikin data role — ambil session terbaru dulu
+    const session = await getSession();
+    const isAdmin = session?.user?.role === "ADMIN";
+
+    setLoading(false);
+
+    if (isAdmin) {
+      router.push("/admin");
+    } else {
+      router.push(callbackUrl);
+    }
     router.refresh();
   };
 

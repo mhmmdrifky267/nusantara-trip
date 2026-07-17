@@ -8,7 +8,7 @@ export default async function Footer() {
     <footer className="bg-gray-900 text-gray-300 py-12 px-6 mt-16">
       <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
         <div>
-          <h3 className="text-white font-semibold text-lg">Nusatra Trip</h3>
+          <h3 className="text-white font-semibold text-lg">Nusantara Trip</h3>
           <p className="text-sm mt-2">{settings.address}</p>
         </div>
 
@@ -53,7 +53,7 @@ export default async function Footer() {
       </div>
 
       <p className="text-center text-xs text-gray-500 mt-8">
-        © {new Date().getFullYear()} Nusatra Trip. All rights reserved.
+        © {new Date().getFullYear()} Nusantara Trip. All rights reserved.
       </p>
     </footer>
   );

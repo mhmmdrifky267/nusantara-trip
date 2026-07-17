@@ -19,7 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="flex min-h-screen">
       <aside className="w-56 bg-gray-900 text-white p-4 flex flex-col">
-        <h2 className="font-bold mb-6">Nusatra Admin</h2>
+        <h2 className="font-bold mb-6">Nusantara Admin</h2>
         <nav className="flex flex-col gap-1 flex-1">
           {MENU.map((item) => (
             <Link
