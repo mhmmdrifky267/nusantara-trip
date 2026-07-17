@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import PackageCard from "@/components/PackageCard";
 
 export default async function PaketListPage({
   searchParams,
@@ -23,6 +24,7 @@ export default async function PaketListPage({
     include: {
       category: true,
       destinations: { include: { destination: true } },
+      images: { orderBy: { sortOrder: "asc" }, take: 1 },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -80,20 +82,7 @@ export default async function PaketListPage({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {packages.map((pkg) => (
-            <Link
-              key={pkg.id}
-              href={`/paket/${pkg.slug}`}
-              className="border rounded-lg p-4 hover:shadow-md transition"
-            >
-              <h2 className="font-semibold text-lg">{pkg.name}</h2>
-              <p className="text-sm text-gray-500">
-                {pkg.durationDays}D{pkg.durationNights}N · {pkg.category.name}
-              </p>
-              <p className="text-sm mt-2">{pkg.shortDescription}</p>
-              <p className="text-xs text-gray-400 mt-2">
-                Destinasi: {pkg.destinations.map((d) => d.destination.name).join(", ")}
-              </p>
-            </Link>
+            <PackageCard key={pkg.id} pkg={pkg} />
           ))}
         </div>
       )}

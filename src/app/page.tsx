@@ -1,11 +1,17 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import Image from "next/image";
+import PackageCard from "@/components/PackageCard";
 
 export default async function HomePage() {
-const [featuredPackages, popularDestinations, testimonials] = await Promise.all([
+  const [featuredPackages, popularDestinations, testimonials] = await Promise.all([
     prisma.tourPackage.findMany({
       where: { isActive: true, isFeatured: true },
-      include: { category: true, destinations: { include: { destination: true } } },
+      include: {
+        category: true,
+        destinations: { include: { destination: true } },
+        images: { orderBy: { sortOrder: "asc" }, take: 1 },
+      },
       take: 4,
       orderBy: { createdAt: "desc" },
     }),
@@ -20,18 +26,29 @@ const [featuredPackages, popularDestinations, testimonials] = await Promise.all(
   return (
     <main>
       {/* Hero */}
-      <section className="bg-gray-900 text-white py-20 px-6 text-center">
-        <h1 className="text-4xl md:text-5xl font-bold">Nusatra Trip</h1>
-        <p className="mt-4 text-lg text-gray-300 max-w-xl mx-auto">
-          Jelajahi keindahan alam Indonesia bareng kami — dari sunrise Bromo
-          sampai blue fire Ijen.
-        </p>
-        <Link
-          href="/paket"
-          className="inline-block mt-8 bg-blue-600 hover:bg-blue-700 transition text-white px-6 py-3 rounded-lg font-medium"
-        >
-          Lihat Semua Paket
-        </Link>
+      <section className="relative py-24 px-6 text-center overflow-hidden">
+        <Image
+          src="/images/hero-bromo.jpg"
+          alt="Sunrise di Gunung Bromo"
+          fill
+          priority
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-black/60" />
+
+        <div className="relative z-10">
+          <h1 className="text-4xl md:text-5xl font-bold text-white">Nusatra Trip</h1>
+          <p className="mt-4 text-lg text-gray-200 max-w-xl mx-auto">
+            Jelajahi keindahan alam Indonesia bareng kami — dari sunrise Bromo
+            sampai blue fire Ijen.
+          </p>
+          <Link
+            href="/paket"
+            className="inline-block mt-8 bg-blue-600 hover:bg-blue-700 transition text-white px-6 py-3 rounded-lg font-medium"
+          >
+            Lihat Semua Paket
+          </Link>
+        </div>
       </section>
 
       {/* About */}
@@ -76,23 +93,14 @@ const [featuredPackages, popularDestinations, testimonials] = await Promise.all(
             database.
           </p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {featuredPackages.map((pkg) => (
-              <Link
-                key={pkg.id}
-                href={`/paket/${pkg.slug}`}
-                className="border rounded-lg p-4 hover:shadow-md transition"
-              >
-                <h3 className="font-semibold text-lg">{pkg.name}</h3>
-                <p className="text-sm text-gray-500">
-                  {pkg.durationDays}D{pkg.durationNights}N · {pkg.category.name}
-                </p>
-                <p className="text-sm mt-2">{pkg.shortDescription}</p>
-              </Link>
+              <PackageCard key={pkg.id} pkg={pkg} />
             ))}
           </div>
         )}
       </section>
+
       {/* Testimoni */}
       {testimonials.length > 0 && (
         <section className="bg-gray-50 py-16 px-6">

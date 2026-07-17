@@ -271,18 +271,18 @@ model BlogPost {
   @@map("blog_posts")
 }
 
-enum AdminRole {
-  EDITOR
-  SUPERADMIN
+enum Role {
+  USER
+  ADMIN
 }
 
-model Admin {
-  id           String    @id @default(cuid())
+model User {
+  id           String   @id @default(cuid())
   name         String?
-  email        String    @unique
+  email        String   @unique
   passwordHash String
-  role         AdminRole @default(EDITOR)
-  createdAt    DateTime  @default(now())
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
 
-  @@map("admins")
+  @@map("users")
 }

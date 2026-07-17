@@ -85,17 +85,17 @@ async function main() {
       create: setting,
     });
   }
-  const adminPasswordHash = await bcrypt.hash("ganti-password-ini", 10);
-  await prisma.admin.upsert({
-    where: { email: "admin@nusatratrip.com" },
-    update: { passwordHash: adminPasswordHash},
-    create: {
-      name: "Admin Nusatra",
-      email: "admin@nusatratrip.com",
-      passwordHash: adminPasswordHash,
-      role: "SUPERADMIN",
-    },
-  });
+ const adminPasswordHash = await bcrypt.hash("ganti-password-ini", 10);
+  await prisma.user.upsert({
+  where: { email: "admin@nusatratrip.com" },
+  update: { passwordHash: adminPasswordHash},
+  create: {
+    name: "Admin Nusatra",
+    email: "admin@nusatratrip.com",
+    passwordHash: adminPasswordHash,
+    role: "ADMIN",
+  },
+});
 
   await prisma.testimonial.upsert({
     where: { id: "seed-testimonial-1" },
@@ -114,7 +114,7 @@ async function main() {
   await prisma.destination.update({
     where: { slug: "bromo" },
     data: {
-      province: "Jawa Timur",
+      city: "Malang",
       longDescription: "Gunung Bromo adalah salah satu gunung berapi aktif paling ikonik di Indonesia, terkenal dengan pemandangan sunrise dan lautan pasirnya.",
     },
   });

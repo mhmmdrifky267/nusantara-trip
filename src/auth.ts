@@ -16,13 +16,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const password = credentials?.password as string;
         if (!email || !password) return null;
 
-        const admin = await prisma.admin.findUnique({ where: { email } });
-        if (!admin) return null;
+        const user = await prisma.user.findUnique({ where: { email } });
+        if (!user) return null;
 
-        const isValid = await bcrypt.compare(password, admin.passwordHash);
+        const isValid = await bcrypt.compare(password, user.passwordHash);
         if (!isValid) return null;
 
-        return { id: admin.id, name: admin.name, email: admin.email, role: admin.role };
+        return { id: user.id, name: user.name, email: user.email, role: user.role };
       },
     }),
   ],
@@ -30,4 +30,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     signIn: "/admin/login",
   },
   session: { strategy: "jwt" },
+  callbacks: {
+    // Simpan role ke dalam JWT token saat pertama kali login
+    async jwt({ token, user }) {
+      if (user) {
+        token.role = user.role;
+      }
+      return token;
+    },
+    // Salurkan role dari token ke object session (dipakai proxy.ts)
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.role = token.role as string;
+      }
+      return session;
+    },
+  },
 });

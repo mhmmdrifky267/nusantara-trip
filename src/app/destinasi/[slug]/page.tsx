@@ -35,8 +35,8 @@ export default async function DestinasiDetailPage({
       )}
 
       <h1 className="text-2xl font-bold">{destination.name}</h1>
-      {destination.province && (
-        <p className="text-sm text-gray-500 mt-1">{destination.province}</p>
+      {destination.city && (
+        <p className="text-sm text-gray-500 mt-1">{destination.city}</p>
       )}
 
       <p className="mt-4 text-gray-700">

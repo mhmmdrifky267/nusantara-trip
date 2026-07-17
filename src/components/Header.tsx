@@ -3,17 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
+import UserMenu from "./UserMenu";
 
 const NAV_ITEMS = [
   { label: "Paket Tour", href: "/paket" },
   { label: "Sewa Mobil", href: "/sewa-mobil" },
   { label: "Destinasi", href: "/destinasi" },
   { label: "Blog", href: "/blog" },
-  { label: "Kontak", href: "/kontak" },
 ];
 
 export default function Header({ whatsappNumber }: { whatsappNumber: string }) {
   const pathname = usePathname();
+  const { data: session, status } = useSession();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
@@ -41,14 +43,27 @@ export default function Header({ whatsappNumber }: { whatsappNumber: string }) {
           })}
         </nav>
 
-        <a
-          href={`https://wa.me/${whatsappNumber}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hidden md:inline-block bg-yellow-400 text-gray-900 font-medium px-4 py-2 rounded text-sm hover:bg-yellow-300"
-        >
-          Whatsapp
-        </a>
+        <div className="hidden md:flex items-center gap-3">
+          
+            <a href={`https://wa.me/${whatsappNumber}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-yellow-400 text-gray-900 font-medium px-4 py-2 rounded text-sm hover:bg-yellow-300"
+          >
+            Whatsapp
+          </a>
+
+          {status === "authenticated" ? (
+            <UserMenu name={session.user?.name ?? "Akun"} role={session.user?.role ?? "USER"} />
+          ) : status === "unauthenticated" ? (
+            <Link
+              href="/login"
+              className="text-sm bg-white/10 hover:bg-white/20 transition rounded-full px-4 py-2"
+            >
+              Login
+            </Link>
+          ) : null}
+        </div>
 
         {/* Mobile toggle */}
         <button
@@ -80,14 +95,32 @@ export default function Header({ whatsappNumber }: { whatsappNumber: string }) {
             </Link>
           ))}
 
-          <a
-            href={`https://wa.me/${whatsappNumber}`}
+          
+            <a href={`https://wa.me/${whatsappNumber}`}
             target="_blank"
             rel="noopener noreferrer"
             className="bg-yellow-400 text-gray-900 font-medium px-4 py-2 rounded text-sm text-center"
           >
             Whatsapp
           </a>
+
+          {status === "authenticated" ? (
+            <>
+              <Link href="/akun" onClick={() => setIsMenuOpen(false)} className="text-sm">
+                Halo, {session.user?.name ?? "Akun"}
+              </Link>
+              <button
+                onClick={() => signOut({ callbackUrl: "/" })}
+                className="text-sm text-left text-white/80 underline"
+              >
+                Logout
+              </button>
+            </>
+          ) : status === "unauthenticated" ? (
+            <Link href="/login" onClick={() => setIsMenuOpen(false)} className="text-sm">
+              Login
+            </Link>
+          ) : null}
         </nav>
       )}
     </header>

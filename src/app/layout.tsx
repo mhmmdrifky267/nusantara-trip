@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { prisma } from "@/lib/prisma";
+import SessionProviderWrapper from "@/components/SessionProviderWrapper";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -20,9 +21,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="id" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <Header whatsappNumber={whatsappNumber} />
-        <div className="flex-1">{children}</div>
-        <Footer />
+        <SessionProviderWrapper>
+          <Header whatsappNumber={whatsappNumber} />
+          <div className="flex-1">{children}</div>
+          <Footer />
+        </SessionProviderWrapper>
       </body>
     </html>
   );
